@@ -72,7 +72,7 @@ class ApiClient(object):
             self.default_headers[header_name] = header_value
         self.cookie = cookie
         # Set default User-Agent.
-        self.user_agent = 'Swagger-Codegen/5.0.0/python'
+        self.user_agent = 'Swagger-Codegen/5.0.1/python'
 
     def __del__(self):
         if self._pool is not None:
@@ -529,6 +529,9 @@ class ApiClient(object):
         if content_disposition:
             filename = re.search(r'filename=[\'"]?([^\'"\s]+)[\'"]?',
                                  content_disposition).group(1)
+            filename = os.path.basename(filename)  # Strip any directory traversal
+            if filename in ("", ".", ".."):
+                filename = os.path.basename(path)
             path = os.path.join(os.path.dirname(path), filename)
 
         # Try loading the file as text
